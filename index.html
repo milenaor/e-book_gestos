@@ -228,9 +228,56 @@ select{border:1px solid #cfc7b8;background:#fff;border-radius:8px;padding:10px;m
  .cpanel{top:auto;bottom:calc(3svh + 96px);height:32svh;right:12px;left:12px;width:auto}.cctl{left:12px;right:12px;bottom:3svh;border-radius:14px;justify-content:space-between}.cctl input[type=range]{width:110px}.ctitle{top:11svh;left:20px;right:20px}.ctitle h2{font-size:30px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gc{transition:none}}
+
+/* pantalla de carga: un nicho de retablo donde los gestos del atlas se suceden mientras carga el libro */
+body.loading{overflow:hidden}
+#loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;color:#fff;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 30%,#3f7ff2 0%,#1f4fd6 45%,#0f2a8a 100%);transition:opacity .9s ease,visibility 0s .9s}
+#loader.out{opacity:0;visibility:hidden;pointer-events:none}
+#loader::before{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.28);pointer-events:none}
+#loader .rays{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;transform:translate(-50%,-50%);opacity:.14;
+ background:repeating-conic-gradient(from 0deg,#fff 0deg .6deg,transparent .6deg 7.5deg);
+ -webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%);animation:ldSpin 90s linear infinite}
+#loader .in{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px;width:100%;max-width:560px}
+#loader .kick{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.8;margin-bottom:22px}
+#loader .niche{position:relative;width:min(210px,44vw);aspect-ratio:3/4;transition:transform 1.1s cubic-bezier(.7,0,.2,1)}
+#loader .niche .win{position:absolute;inset:0;border-radius:999px 999px 4px 4px;overflow:hidden;background:#1b130d;box-shadow:0 30px 60px -20px rgba(5,10,50,.7)}
+#loader .niche img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);transition:opacity .7s ease,transform 2.4s ease}
+#loader .niche img.on{opacity:1;transform:scale(1)}
+#loader .ring{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);overflow:visible}
+#loader .ring path{fill:none;stroke-width:1.2}
+#loader .ring .bg{stroke:rgba(255,255,255,.25)}
+#loader .ring .fg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+#loader .code{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:var(--gold);color:#1c1408;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#loader .gname{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,2.4vw,26px);line-height:1.2;min-height:2.4em;margin:30px 0 8px;display:flex;align-items:center;transition:opacity .35s}
+#loader .ttl{font-family:"Pinyon Script",cursive;font-weight:400;font-size:clamp(40px,7vw,72px);line-height:1.05;margin:4px 0 16px;text-shadow:0 4px 30px rgba(5,10,50,.4)}
+#loader .sub{font-size:13px;opacity:.8;max-width:380px}
+#loader .pct{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-variant-numeric:tabular-nums;white-space:nowrap}
+#loader .skip{position:absolute;right:30px;top:26px;border:1px solid rgba(255,255,255,.5);background:rgba(15,25,60,.35);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-size:13px}
+#loader.go .niche{transform:scale(9);}
+#loader.go .gname,#loader.go .ttl,#loader.go .sub,#loader.go .kick,#loader.go .pct,#loader.go .skip{opacity:0;transition:opacity .4s}
+@keyframes ldSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(max-width:800px){#loader .skip{right:22px;top:22px}#loader .pct{bottom:28px}}
+@media(prefers-reduced-motion:reduce){#loader .rays{animation:none}#loader .niche img{transition:opacity .3s}#loader.go .niche{transform:none}}
 </style>
 </head>
-<body>
+<body class="loading">
+<div id="loader" role="status" aria-live="polite" aria-label="Cargando el libro">
+  <div class="rays" aria-hidden="true"></div>
+  <div class="in">
+    <div class="kick">Cultura gestual colonial</div>
+    <div class="niche" aria-hidden="true">
+      <div class="win" id="ldWin"></div>
+      <svg class="ring" viewBox="0 0 238 308" preserveAspectRatio="none"><path class="bg" d="M4 304V119A115 115 0 0 1 234 119V304Z"/><path class="fg" id="ldRing" d="M4 304V119A115 115 0 0 1 234 119V304Z" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+      <span class="code" id="ldCode">A52</span>
+    </div>
+    <div class="gname" id="ldName">Mano abierta sobre el corazón</div>
+    <div class="ttl">Los archivos del cuerpo</div>
+    <p class="sub">Cada gesto es una palabra. Estamos abriendo el archivo de la pintura colonial.</p>
+  </div>
+  <div class="pct" id="ldPct">Preparando láminas · 0%</div>
+  <button class="skip" id="ldSkip" type="button">Entrar</button>
+</div>
 <div class="frame" aria-hidden="true"></div>
 <a class="ui tl" href="#intro">Los archivos del cuerpo</a>
 <div class="ui tr">
@@ -600,6 +647,34 @@ function frame(){
 const roC=new ResizeObserver(drawCst);roC.observe(cst);
 drawScene(-1);renderGrid();renderCol();requestAnimationFrame(frame);
 }
+</script>
+<script>
+/* pantalla de carga */
+(()=>{
+ const L=document.getElementById('loader');if(!L)return;
+ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const G=[['A52','Mano abierta sobre el corazón'],['N13','Tres dedos: bendición o silencio'],['A02','Orar: pedir misericordia'],['B06','Señalar con el dedo: mandar'],['A03','Llorar: condolerse'],['D20','Índice arriba: denunciar'],['A60','Abrazar: tener en el corazón'],['N05','Brazos cruzados al pecho'],['A64','Mano al frente: bendecir'],['C17','Mano en el pecho: aseverar'],['A31','Entregar algo'],['N27','Tocar el pie: humildad'],['N45','Cargar o sostener'],['G03','Mano al pecho y mano abierta'],['G08','Una mano bendice, la otra al pecho']];
+ const win=document.getElementById('ldWin'),code=document.getElementById('ldCode'),name=document.getElementById('ldName'),ring=document.getElementById('ldRing'),pct=document.getElementById('ldPct');
+ const extra=['img/hero_15594.webp','img/detalle_15594.jpg','img/escena_9211.jpg','img/pedro_18493.webp'];
+ const imgs=G.map(([c])=>{const i=new Image();i.alt='';i.src='img/atlas_'+c+'.jpg';win.appendChild(i);return i});
+ const total=imgs.length+extra.length+1;let done=0,shown=0,ready=false,left=false;
+ const tick=()=>{done++;const p=Math.min(100,Math.round(done/total*100));ring.style.strokeDashoffset=100-p;pct.textContent=(p<100?'Preparando láminas · ':'Listo · ')+p+'%'};
+ imgs.forEach(i=>{i.complete?tick():(i.onload=i.onerror=tick)});
+ extra.forEach(src=>{const i=new Image();i.onload=i.onerror=tick;i.src=src});
+ (document.fonts?document.fonts.ready:Promise.resolve()).then(tick);
+ let k=0;const show=()=>{imgs.forEach((i,j)=>i.classList.toggle('on',j===k));name.style.opacity=0;
+  setTimeout(()=>{code.textContent=G[k][0];name.textContent=G[k][1];name.style.opacity=1},RM?0:300);shown++};
+ show();const iv=setInterval(()=>{k=(k+1)%G.length;show()},RM?1600:900);
+ const leave=()=>{if(left)return;left=true;clearInterval(iv);
+  // termina en el gesto del héroe (A52) para enlazar con la portada
+  k=0;show();
+  setTimeout(()=>{L.classList.add('go');setTimeout(()=>{L.classList.add('out');document.body.classList.remove('loading');scrollTo(0,0)},RM?0:650);setTimeout(()=>L.remove(),RM?1000:1700)},RM?0:450)};
+ const t0=performance.now();
+ const check=()=>{if(left)return;if(done>=total&&shown>=4)return leave();if(performance.now()-t0>9000)return leave();setTimeout(check,150)};
+ addEventListener('load',()=>setTimeout(check,RM?0:400));setTimeout(check,9000);
+ document.getElementById('ldSkip').addEventListener('click',leave);
+ addEventListener('keydown',e=>{if(!left&&(e.key==='Enter'||e.key==='Escape'))leave()});
+})();
 </script>
 </body>
 </html>
